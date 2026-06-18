@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minty Finance Hub Ultimate 🌿</title>
+    <style>
+        /* --- VARIABLE WARNA (Dengan Transisi Halus) --- */
+        :root {
+            --bg-body: #e6f4ea;
+            --bg-container: #ffffff;
+            --text-main: #2d4a36;
+            --text-sub: #5f6368;
+            --border-color: #c2e7cc;
+            --bg-input: #f1f8f5;
+            --primary-color: #34a853;
+            --primary-hover: #2e7d32;
+        }
+
+        .dark-theme {
+            --bg-body: #122217;
+            --bg-container: #1c3224;
+            --text-main: #e6f4ea;
+            --text-sub: #a1b5a7;
+            --border-color: #2d4a36;
+            --bg-input: #233e2d;
+            --primary-color: #4caf50;
+            --primary-hover: #66bb6a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.4s, color 0.4s;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .container {
+            background: var(--bg-container); padding: 35px 30px; border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(52, 168, 83, 0.15); width: 100%; max-width: 480px;
+            border: 2px solid var(--border-color); position: relative; z-index: 2;
+            transition: background-color 0.4s, border-color 0.4s;
+        }
+        h1, h2 { color: var(--primary-color); text-align: center; margin-top: 0; }
+        p { color: var(--text-sub); font-size: 14px; text-align: center; line-height: 1.5; }
+        
+        /* --- BUTTON DARK MODE --- */
+        .theme-toggle {
+            position: absolute; top: 15px; right: 20px;
+            background: none; border: none; font-size: 20px; cursor: pointer; z-index: 10;
+        }
+
+        /* --- MASCOT INTERAKTIF --- */
+        .mascot-box {
+            background: var(--bg-input); padding: 12px; border-radius: 16px;
+            margin: 15px 0; text-align: center; font-weight: bold;
+            border: 1px dashed var(--primary-color); font-size: 15px;
+        }
+        .mascot-face { font-size: 32px; display: block; margin-bottom: 5px; }
+
+        /* --- PAGES --- */
+        .page { display: none; animation: fadeIn 0.4s ease-in-out forwards; }
+        .active { display: block; }
+
+        /* --- DASHBOARD MENU --- */
+        .menu-flex { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+        .menu-btn {
+            background: var(--bg-input); border: 2px solid var(--border-color); border-radius: 16px;
+            padding: 16px; font-size: 17px; font-weight: bold; color: var(--text-main);
+            cursor: pointer; display: flex; align-items: center; gap: 15px;
+            transition: all 0.3s; text-align: left; width: 100%;
+        }
+        .menu-btn:hover { background: var(--border-color); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(52,168,83,0.1); }
+        .icon { font-size: 26px; background: #ffffff; padding: 8px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .dark-theme .icon { background: #2d4a36; }
+        .menu-text small { display: block; font-weight: 400; font-size: 13px; color: var(--text-sub); margin-top: 2px; }
+
+        /* --- ELEMENTS INPUT & BUTTON --- */
+        input {
+            width: 100%; padding: 14px; border: 2px solid var(--border-color); border-radius: 12px;
+            font-size: 16px; background-color: var(--bg-input); color: var(--text-main);
+            margin-bottom: 15px; box-sizing: border-box; text-align: center; transition: border-color 0.3s;
+        }
+        input:focus { outline: none; border-color: var(--primary-color); }
+        .btn-primary {
+            background-color: var(--primary-color); color: white; border: none; padding: 14px;
+            font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer;
+            width: 100%; transition: all 0.3s; box-shadow: 0 4px 12px rgba(52, 168, 83, 0.2);
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: scale(1.01); }
+        .btn-back {
+            background-color: #e2e8f0; color: #4a5568; border: none; padding: 10px;
+            font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer;
+            width: 100%; margin-top: 20px;
+        }
+
+        /* --- DYNAMIC GRAPHIC BAR --- */
+        .chart-container { margin-top: 20px; display: none; text-align: left; }
+        .chart-row { margin-bottom: 15px; }
+        .chart-label { display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; margin-bottom: 5px;}
+        .bar-outline { background: #e2e8f0; border-radius: 10px; height: 18px; width: 100%; overflow: hidden; }
+        .bar-fill { height: 100%; width: 0%; transition: width 1s cubic-bezier(0.1, 1, 0.1, 1); border-radius: 10px; }
+        .fill-keb { background-color: #4285f4; }
+        .fill-kei { background-color: #fbbc05; }
+        .fill-tab { background-color: #34a853; }
+
+        /* --- LIVE EXPENSE MONITOR --- */
+        .monitor-box { background: var(--bg-input); padding: 12px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); }
+
+        /* --- FITUR TRACKER --- */
+        .list-container { background: var(--bg-input); border-radius: 12px; padding: 10px; max-height: 120px; overflow-y: auto; text-align: left; margin-bottom: 15px; border: 1px solid var(--border-color); }
+        .list-item { display: flex; justify-content: space-between; padding: 8px 5px; border-bottom: 1px dashed var(--border-color); font-size: 14px; }
+        .danger-alert { color: #ea4335; animation: blink 1s infinite; font-size: 20px !important; }
+        
+        /* --- FITUR GACHA & CELENGAN --- */
+        .gacha-box { background: #fef7e0; border: 2px dashed #f9ab00; padding: 20px; border-radius: 16px; text-align: center; font-weight: bold; font-size: 16px; color: #b06000; margin-top: 15px; display: none; }
+        .wish-result { background: var(--bg-input); border-left: 5px solid var(--primary-color); padding: 15px; border-radius: 12px; font-weight: 500; margin-top: 15px; text-align: left; display: none; }
+
+        /* --- ANIMASI PARTIKEL --- */
+        .particle { position: absolute; pointer-events: none; opacity: 0.7; animation: fall 3s linear forwards; font-size: 20px; z-index: 1; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- KANVAS EFEK DAUN JATUH -->
+<div id="particle-container"></div>
+
+<div class="container">
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+    <!-- ================= HALAMAN 1: MENU UTAMA ================= -->
+    <div id="page-hub" class="page active">
+        <h1>🌿 Minty Hub Ultimate 🌿</h1>
+        <p>Pendamping finansial pintar berteknologi Auto-Save & Live Tracker.</p>
+        
+        <div class="mascot-box">
+            <span class="mascot-face" id="mascotFace">✨(◕‿◕)✨</span>
+            <span id="mascotText">Sistem siap memantau keuanganmu!</span>
+        </div>
+
+        <div class="menu-flex">
+            <button class="menu-btn" onclick="bukaHalaman('page-manage')">
+                <span class="icon">📊</span>
+                <div class="menu-text">
+                    <span>Manage Uang & Grafik</span>
+                    <small>Set budget gaji bulanan otomatis.</small>
+                </div>
+            </button>
+
+            <button class="menu-btn" onclick="bukaHalaman('page-tracker')">
+                <span class="icon">📝</span>
+                <div class="menu-text">
+                    <span>Live Tracker Jajan</span>
+                    <small>Pantau sisa kuota jajan secara real-time.</small>
+                </div>
+            </button>
+
+            <button class="menu-btn" onclick="bukaHalaman('page-gacha')">
+                <span class="icon">🎰</span>
+                <div class="menu-text">
+                    <span>Gacha Misi Hemat</span>
+                    <small>Kumpulan ide seru pangkas pengeluaran.</small>
+                </div>
+            </button>
+
+            <button class="menu-btn" onclick="bukaHalaman('page-wishlist')">
+                <span class="icon">🎯</span>
+                <div class="menu-text">
+                    <span>Celengan Impian</span>
+                    <small>Skema durasi menabung barang incaran.</small>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= HALAMAN 2: MANAGE UANG & GRAFIK ================= -->
+    <div id="page-manage" class="page">
+        <h2>📊 Auto-Budgeting</h2>
+        <p>Tentukan batas gaji untuk mengaktifkan fitur kalkulator pintar.</p>
+        
+        <input type="number" id="inputGaji" placeholder="Masukkan nominal gaji (Rp)">
+        <button class="btn-primary" onclick="hitungAnggaran()">Simpan & Buat Anggaran 🚀</button>
+
+        <div class="chart-container" id="hasil-budget">
+            <div class="chart-row">
+                <div class="chart-label"><span>🏠 Kebutuhan (50%)</span><span id="txtKeb">Rp 0</span></div>
+                <div class="bar-outline"><div class="bar-fill fill-keb" id="barKeb"></div></div>
+            </div>
+            <div class="chart-row">
+                <div class="chart-label"><span>☕ Jajan/Keinginan (30%)</span><span id="txtKei">Rp 0</span></div>
+                <div class="bar-outline"><div class="bar-fill fill-kei" id="barKei"></div></div>
+            </div>
+            <div class="chart-row">
+                <div class="chart-label"><span>📈 Tabungan (20%)</span><span id="txtTab">Rp 0</span></div>
+                <div class="bar-outline"><div class="bar-fill fill-tab" id="barTab"></div></div>
+            </div>
+        </div>
+
+        <button class="btn-back" onclick="bukaHalaman('page-hub')">⬅️ Kembali ke Menu</button>
+    </div>
+
+    <!-- ================= HALAMAN 3: LIVE TRACKER JAJAN ================= -->
+    <div id="page-tracker" class="page">
+        <h2>📝 Live Expense Tracker</h2>
+        <p>Setiap belanjaan akan memotong kuota dana Jajan (30% dari gajimu) secara instan.</p>
+        
+        <div class="monitor-box">
+            <div class="chart-label"><strong>Sisa Kuota Jajan Bulanan:</strong> <span id="txtSisaJajan">Rp 0</span></div>
+            <div class="bar-outline" style="margin-top:5px;"><div class="bar-fill fill-kei" id="barSisaJajan" style="width: 100%;"></div></div>
+        </div>
+
+        <input type="text" id="namaBarang" placeholder="Nama barang belanjaan">
+        <input type="number" id="hargaBarang" placeholder="Harga (Rp)">
+        <button class="btn-primary" onclick="tambahPengeluaran()">Catat Transaksi 📌</button>
+
+        <h3 style="font-size: 14px; margin-top: 15px; text-align: left;">Riwayat Hari Ini:</h3>
+        <div class="list-container" id="containerBelanja"></div>
+        <div style="text-align: right; font-weight: bold; font-size: 18px;" id="totalPengeluaranText">Total Keluar: Rp 0</div>
+
+        <button class="btn-primary" style="background-color:#ea4335; margin-top:10px; padding:8px; font-size:13px;" onclick="resetBelanjaan()">Reset Riwayat</button>
+        <button class="btn-back" onclick="bukaHalaman('page-hub')">⬅️ Kembali ke Menu</button>
+    </div>
+
+    <!-- ================= HALAMAN 4: GACHA HEMAT ================= -->
+    <div id="page-gacha" class="page">
+        <h2>🎰 Gacha Misi Hemat</h2>
+        <p>Dapatkan tantangan harian untuk melatih otot hematmu!</p>
+        <button class="btn-primary" style="background-color: #f9ab00;" onclick="putarGacha()">Roll Misi 🎲</button>
+        <div class="gacha-box" id="boxGacha">Menunggu gulungan...</div>
+        <button class="btn-back" onclick="bukaHalaman('page-hub')">⬅️ Kembali ke Menu</button>
+    </div>
+
+    <!-- ================= HALAMAN 5: CELENGAN IMPIAN ================= -->
+    <div id="page-wishlist" class="page">
+        <h2>🎯 Celengan Impian</h2>
+        <p>Sistem hitung otomatis untuk estimasi pencapaian target belanja.</p>
+        <input type="text" id="namaTarget" placeholder="Contoh: PlayStation 5">
+        <input type="number" id="hargaTarget" placeholder="Harga barang target (Rp)">
+        <input type="number" id="tabunganBulanan" placeholder="Uang tabungan per bulan (Rp)">
+        <button class="btn-primary" onclick="hitungTargetMenabung()">Proses Kalkulasi</button>
+        <div class="wish-result" id="boxHasilWishlist"></div>
+        <button class="btn-back" onclick="bukaHalaman('page-hub')">⬅️ Kembali ke Menu</button>
+    </div>
+</div>
+
+<!-- ================= SCRIPT LOGIKA UTAMA (LOCAL STORAGE ENGINE) ================= -->
+<script>
+    // Inisialisasi variabel state global
+    let dataGaji = localStorage.getItem('gaji') ? parseFloat(localStorage.getItem('gaji')) : 0;
+    let listBelanja = localStorage.getItem('belanjaan') ? JSON.parse(localStorage.getItem('belanjaan')) : [];
+
+    window.onload = function() {
+        if(dataGaji > 0) {
+            document.getElementById("inputGaji").value = dataGaji;
+            renderAnggaranVisual();
+        }
+        renderRiwayatBelanja();
+        updateMaskot();
+    };
+
+    function toggleTheme() {
+        document.body.classList.toggle("dark-theme");
+    }
+
+    function playKachingSound() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(1000, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1800, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.12);
+    }
+
+    // ANIMASI DAUN/UANG MELAYANG (EFFECT PRO)
+    function triggerMintoParticles() {
+        const container = document.getElementById('particle-container');
+        const items = ['🌿', '🍃', '💰', '✨'];
+        for (let i = 0; i < 15; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = items[Math.floor(Math.random() * items.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDelay = Math.random() * 0.5 + 's';
+            p.style.fontSize = Math.random() * (24 - 14) + 14 + 'px';
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 3000);
+        }
+    }
+
+    function bukaHalaman(idHalaman) {
+        document.querySelectorAll('.page').forEach(halaman => halaman.classList.remove('active'));
+        document.getElementById(idHalaman).classList.add('active');
+        updateMaskot();
+    }
+
+    function formatKeRupiah(angka) {
+        return "Rp " + Number(angka).toLocaleString('id-ID');
+    }
+
+    // STATE CONTROLLER - MANAGE UANG
+    function hitungAnggaran() {
+        const gajiInput = document.getElementById("inputGaji").value;
+        if (!gajiInput || gajiInput <= 0) { alert("Harap isi nominal pendapatan dengan benar!"); return; }
+        
+        dataGaji = parseFloat(gajiInput);
+        localStorage.setItem('gaji', dataGaji); // Save data
+        playKachingSound();
+        triggerMintoParticles();
+        renderAnggaranVisual();
+    }
+
+    function renderAnggaranVisual() {
+        document.getElementById("txtKeb").innerText = formatKeRupiah(dataGaji * 0.5);
+        document.getElementById("txtKei").innerText = formatKeRupiah(dataGaji * 0.3);
+        document.getElementById("txtTab").innerText = formatKeRupiah(dataGaji * 0.2);
+        document.getElementById("hasil-budget").style.display = "block";
+        setTimeout(() => {
+            document.getElementById("barKeb").style.width = "50%";
+            document.getElementById("barKei").style.width = "30%";
+            document.getElementById("barTab").style.width = "20%";
+        }, 100);
+        renderMonitorJajan();
+    }
+
+    // MONITOR LIVE SISA KUOTA JAJAN
+    function renderMonitorJajan() {
+        const totalJajanAllowed = dataGaji * 0.3;
+        let totalTerpakai = 0;
+        listBelanja.forEach(item => totalTerpakai += item.harga);
+
+        const sisaUang = totalJajanAllowed - totalTerpakai;
+        document.getElementById("txtSisaJajan").innerText = formatKeRupiah(dataGaji > 0 ? sisaUang : 0);
+
+        const barSisa = document.getElementById("barSisaJajan");
+        if(dataGaji === 0) {
+            barSisa.style.width = "100%";
+        } else {
+            let persenSisa = (sisaUang / totalJajanAllowed) * 100;
+            if(persenSisa < 0) persenSisa = 0;
+            barSisa.style.width = persenSisa + "%";
+        }
+    }
+
+    // STATE CONTROLLER - TRACKER JAJAN
+    function tambahPengeluaran() {
+        const nama = document.getElementById("namaBarang").value.trim();
+        const harga = document.getElementById("hargaBarang").value;
+        if (!nama || !harga || harga <= 0) { alert("Data input pengeluaran wajib diisi valid!"); return; }
+
+        listBelanja.push({ nama: nama, harga: parseFloat(harga) });
+        localStorage.setItem('belanjaan', JSON.stringify(listBelanja)); // Save data
+        
+        playKachingSound();
+        renderRiwayatBelanja();
+        
+        document.getElementById("namaBarang").value = "";
+        document.getElementById("hargaBarang").value = "";
+    }
+
+    function renderRiwayatBelanja() {
+        const container = document.getElementById("containerBelanja");
+        container.innerHTML = "";
+        
+        let total = 0;
+        listBelanja.forEach(item => {
+            total += item.harga;
+            const row = document.createElement("div");
+            row.className = "list-item";
+            row.innerHTML = `<span>🛍️ ${item.nama}</span> <strong>${formatKeRupiah(item.harga)}</strong>`;
+            container.appendChild(row);
+        });
+
+        if(listBelanja.length === 0) {
+            container.innerHTML = `<div style="color: #a0aec0; text-align: center; padding-top: 20px; font-size: 13px;">Belum ada riwayat belanja.</div>`;
+        }
+
+        const txtTotal = document.getElementById("totalPengeluaranText");
+        txtTotal.innerText = "Total Keluar: " + formatKeRupiah(total);
+        
+        if (total > 150000) {
+            txtTotal.className = "danger-alert";
+        } else {
+            txtTotal.className = "";
+        }
+        renderMonitorJajan();
+    }
+
+    function resetBelanjaan() {
+        if(confirm("Apakah kamu ingin menghapus seluruh riwayat belanjaan hari ini?")) {
+            listBelanja = [];
+            localStorage.removeItem('belanjaan');
+            renderRiwayatBelanja();
+        }
+    }
+
+    // UPDATE EXPRESIVE MASCOT
+    function updateMaskot() {
+        const face = document.getElementById("mascotFace");
+        const txt = document.getElementById("mascotText");
+        let total = 0;
+        listBelanja.forEach(item => total += item.harga);
+
+        if (total === 0) {
+            face.innerText = "✨(◕‿◕)✨";
+            txt.innerText = "Dompetmu masih full senyum dan aman terkendali!";
+        } else if (total > 0 && total <= 150000) {
+            face.innerText = "🧐(•‿•)👌";
+            txt.innerText = "Ada pengeluaran masuk. Masih aman terkendali, santai!";
+        } else {
+            face.innerText = "🚨(⚠️_⚠️)🚨";
+            txt.innerText = "Pengeluaran melewati batas kritis! Segera rem jajan online-mu!";
+        }
+    }
+
+    // GACHA ENGINE
+    const listMisiHemat = [
+        "🚫 No Coffee Shop Day! Bikin kopi sachet/seduh sendiri di rumah aja.",
+        "🍳 Homemade Meal Challenge! Masak sendiri seharian, dilarang pesan online.",
+        "🚶‍♂️ Jarak Dekat? Jalan kaki atau sepedaan aja, hemat bensin dan ongkos.",
+        "🗑️ Unsubscribe Day! Cek langganan aplikasi harian yang tidak terpakai dan matikan.",
+        "💧 Hemat Listrik & Air! Matikan AC/lampu kamar jika keluar ruangan."
+    ];
+
+    function putarGacha() {
+        playKachingSound();
+        const gachaBox = document.getElementById("boxGacha");
+        gachaBox.style.display = "block";
+        gachaBox.innerText = "🎰 Memutar roda nasib...";
+        setTimeout(() => {
+            const acakIndex = Math.floor(Math.random() * listMisiHemat.length);
+            gachaBox.innerText = listMisiHemat[acakIndex];
+            triggerMintoParticles();
+        }, 600);
+    }
+
+    // CELENGAN SYSTEM
+    function hitungTargetMenabung() {
+        const nama = document.getElementById("namaTarget").value.trim();
+        const harga = document.getElementById("hargaTarget").value;
+        const kemampuanNabung = document.getElementById("tabunganBulanan").value;
+
+        if (!nama || !harga || !kemampuanNabung || harga <= 0 || kemampuanNabung <= 0) {
+            alert("Mohon isi seluruh data celengan dengan benar!"); return;
+        }
+        playKachingSound();
+        triggerMintoParticles();
+        const hasilBulan = Math.ceil(harga / kemampuanNabung);
+        const boxHasil = document.getElementById("boxHasilWishlist");
+        boxHasil.innerHTML = `🎯 Untuk membeli <strong>${nama}</strong> seharga <strong>${formatKeRupiah(harga)}</strong>, kamu cukup menyisihkan uang selama <strong>${hasilBulan} Bulan</strong>.`;
+        boxHasil.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
